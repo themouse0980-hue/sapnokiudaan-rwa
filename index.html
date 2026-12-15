@@ -1,492 +1,120 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Sapno ki Udaan — RWA V3 Batches</title>
-  <style>
-    :root {
-      --bg-main: #06070c;
-      --bg-card: #0e111a;
-      --border: rgba(255, 255, 255, 0.08);
-      --gold: #f5b82e;
-      --gold-soft: rgba(245, 184, 46, 0.14);
-      --cyan: #38bdf8;
-      --tg: #229ed9;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
+<title>Sapno Ki Udaan</title>
 
-    html, body {
-      width: 100%;
-      height: 100%;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg-main);
-      color: var(--text);
-      overflow: hidden;
-    }
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
 
-    /* Animated particle background */
-    #particles {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      pointer-events: none;
-    }
+body {
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  background: linear-gradient(135deg,#071b49,#1265b5,#09b8c8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
 
-    /* Splash Screen */
-    #splash {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
-      background: radial-gradient(circle at center, rgba(245, 184, 46, 0.08), rgba(6, 7, 12, 0.96) 70%);
-      transition: opacity 0.45s ease, visibility 0.45s ease;
-    }
+.container {
+  width: 90%;
+  max-width: 430px;
+  text-align: center;
+  padding: 35px 20px;
+}
 
-    #splash.hidden {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
+.logo {
+  font-size: 75px;
+  margin-bottom: 20px;
+}
 
-    .ring-wrap {
-      position: relative;
-      width: 152px;
-      height: 152px;
-      display: grid;
-      place-items: center;
-      margin-bottom: 22px;
-    }
+h1 {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+}
 
-    .ring {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      border: 2px solid transparent;
-      border-top-color: var(--gold);
-      border-right-color: var(--cyan);
-      animation: spin 3.2s linear infinite;
-    }
+.subtitle {
+  font-size: 14px;
+  letter-spacing: 3px;
+  color: #d4f7ff;
+  margin-bottom: 35px;
+}
 
-    .ring::after {
-      content: "";
-      position: absolute;
-      inset: 8px;
-      border-radius: 50%;
-      border: 1.5px solid rgba(245, 184, 46, 0.28);
-    }
+.description {
+  font-size: 15px;
+  line-height: 1.7;
+  color: #e5f5ff;
+  margin-bottom: 35px;
+}
 
-    .emblem {
-      width: 118px;
-      height: 118px;
-      border-radius: 50%;
-      background: linear-gradient(145deg, #171c2b, #0b0d14);
-      border: 1px solid rgba(245, 184, 46, 0.45);
-      box-shadow: 0 0 35px rgba(245, 184, 46, 0.22);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-    }
+.start-btn {
+  display: inline-block;
+  text-decoration: none;
+  background: linear-gradient(90deg,#ffb52e,#ffdf65);
+  color: #102c58;
+  padding: 17px 42px;
+  border-radius: 50px;
+  font-size: 18px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  box-shadow: 0 6px 25px #001b4770;
+  transition: 0.3s;
+}
 
-    .emblem-code {
-      font-size: 28px;
-      font-weight: 900;
-      letter-spacing: 1px;
-      color: var(--gold);
-    }
+.start-btn:hover {
+  transform: scale(1.06);
+}
 
-    .emblem-sub {
-      font-size: 9px;
-      letter-spacing: 1.4px;
-      text-transform: uppercase;
-      color: #cbd5e1;
-    }
-
-    .brand-title {
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      color: var(--gold);
-      margin-bottom: 8px;
-    }
-
-    .brand-tagline {
-      font-size: 13px;
-      color: var(--muted);
-      letter-spacing: 0.4px;
-      margin-bottom: 22px;
-    }
-
-    .loader-bar {
-      width: 220px;
-      height: 5px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
-      overflow: hidden;
-      margin-bottom: 10px;
-    }
-
-    .loader-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--cyan), var(--gold));
-      transition: width 0.25s ease;
-    }
-
-    .splash-status {
-      font-size: 12px;
-      color: #cbd5e1;
-      margin-bottom: 16px;
-    }
-
-    .splash-tg {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 14px;
-      border-radius: 999px;
-      background: rgba(34, 158, 217, 0.16);
-      border: 1px solid rgba(34, 158, 217, 0.4);
-      color: #7dd3fc;
-      font-size: 12px;
-      font-weight: 600;
-      text-decoration: none;
-    }
-
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
-
-    /* Main Batch View */
-    .shell {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-      height: 100dvh;
-    }
-
-    .topbar {
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px 14px;
-      background: rgba(6, 7, 12, 0.94);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .brand-mini {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      min-width: 0;
-    }
-
-    .brand-mini-badge {
-      width: 34px;
-      height: 34px;
-      flex-shrink: 0;
-      border-radius: 9px;
-      background: var(--gold-soft);
-      border: 1px solid rgba(245, 184, 46, 0.4);
-      color: var(--gold);
-      font-weight: 800;
-      font-size: 12px;
-      display: grid;
-      place-items: center;
-    }
-
-    .brand-mini h1 {
-      font-size: 14px;
-      font-weight: 800;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .brand-mini p {
-      font-size: 10px;
-      color: var(--muted);
-      letter-spacing: 0.5px;
-    }
-
-    .top-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .tg-top-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: linear-gradient(135deg, #229ed9, #0284c7);
-      color: #fff;
-      text-decoration: none;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 7px 11px;
-      border-radius: 9px;
-    }
-
-    .icon-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: var(--text);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      text-decoration: none;
-      font-size: 14px;
-    }
-
-    /* Direct Batch Frame */
-    .frame-wrap {
-      position: relative;
-      flex: 1;
-      width: 100%;
-      background: #0b0d14;
-    }
-
-    #batchFrame {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
-      background: #0b0d14;
-    }
-
-    /* Fallback banner if embedded frame is blocked by browser/webview */
-    .fallback-bar {
-      position: absolute;
-      left: 12px;
-      right: 12px;
-      top: 10px;
-      z-index: 10;
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(14, 17, 26, 0.96);
-      border: 1px solid rgba(245, 184, 46, 0.35);
-      font-size: 12px;
-    }
-
-    .fallback-bar.show {
-      display: flex;
-    }
-
-    .fallback-btn {
-      background: var(--gold);
-      color: #090b10;
-      text-decoration: none;
-      font-weight: 700;
-      padding: 7px 12px;
-      border-radius: 8px;
-      white-space: nowrap;
-    }
-
-    /* Floating Telegram Pill */
-    .telegram-pill {
-      position: fixed;
-      right: 14px;
-      bottom: 18px;
-      z-index: 30;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: linear-gradient(135deg, #229ed9, #0369a1);
-      color: #ffffff;
-      text-decoration: none;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 11px 16px;
-      border-radius: 999px;
-      box-shadow: 0 8px 24px rgba(34, 158, 217, 0.4);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-    }
-
-    .telegram-pill svg {
-      width: 16px;
-      height: 16px;
-      fill: currentColor;
-    }
-  </style>
+.footer {
+  margin-top: 55px;
+  font-size: 12px;
+  color: #cceaff;
+  letter-spacing: 2px;
+}
+</style>
 </head>
+
 <body>
-  <canvas id="particles"></canvas>
 
-  <!-- Splash Screen -->
-  <section id="splash">
-    <div class="ring-wrap">
-      <div class="ring"></div>
-      <div class="emblem">
-        <div class="emblem-code">SKU</div>
-        <div class="emblem-sub">Sapno ki Udaan</div>
-      </div>
-    </div>
-    <div class="brand-title">SAPNO KI UDAAN</div>
-    <div class="brand-tagline">Dream &bull; Plan &bull; Focus &bull; Achieve</div>
-    <div class="loader-bar">
-      <div class="loader-fill" id="loaderFill"></div>
-    </div>
-    <div class="splash-status" id="splashStatus">Opening RWA V3 Batches...</div>
-    <a class="splash-tg" href="https://t.me/+pIIqwJ1lwVwyZWFl" target="_blank" rel="noopener noreferrer">
-      Join Telegram Channel
-    </a>
-  </section>
+<div class="container">
 
-  <!-- Direct Batch Screen -->
-  <div class="shell">
-    <header class="topbar">
-      <div class="brand-mini">
-        <div class="brand-mini-badge">SKU</div>
-        <div>
-          <h1>SAPNO KI UDAAN</h1>
-          <p>RWA V3 Batches</p>
-        </div>
-      </div>
-      <div class="top-actions">
-        <a class="tg-top-btn" href="https://t.me/+pIIqwJ1lwVwyZWFl" target="_blank" rel="noopener noreferrer">
-          Telegram
-        </a>
-        <button class="icon-btn" id="reloadBatchBtn" title="Reload Batches">&#8635;</button>
-        <a class="icon-btn" href="https://studyapkmod.ai.studio/rwa-v3" target="_blank" rel="noopener noreferrer" title="Open Fullscreen">&#8599;</a>
-      </div>
-    </header>
+  <div class="logo">🚀</div>
 
-    <div class="frame-wrap">
-      <div class="fallback-bar" id="fallbackBar">
-        <span>Page load hone mein dikkat ho toh direct kholein:</span>
-        <a class="fallback-btn" href="https://studyapkmod.ai.studio/rwa-v3" target="_blank" rel="noopener noreferrer">Open Batches</a>
-      </div>
-      <iframe
-        id="batchFrame"
-        src="https://studyapkmod.ai.studio/rwa-v3"
-        title="Rojgar With Ankit V3 Batches"
-        allow="fullscreen; autoplay; clipboard-read; clipboard-write"
-      ></iframe>
-    </div>
+  <h1>SAPNO KI UDAAN</h1>
+
+  <div class="subtitle">
+    LEARN • PRACTICE • SUCCEED
   </div>
 
-  <!-- Floating Telegram Button -->
-  <a class="telegram-pill" href="https://t.me/+pIIqwJ1lwVwyZWFl" target="_blank" rel="noopener noreferrer">
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
-    </svg>
-    <span>Join Telegram</span>
+  <p class="description">
+    Welcome to Sapno Ki Udaan.<br>
+    Your Journey Towards Success Starts Here.
+    <br><br>
+    Dream Big, Work Hard, Achieve More!
+  </p>
+
+  <a class="start-btn"
+     href="https://studyapkmod.ai.studio/rwa-v3">
+     TAP TO START →
   </a>
 
-  <script>
-    const BATCH_URL = "https://studyapkmod.ai.studio/rwa-v3";
-    const $ = (id) => document.getElementById(id);
+  <div class="footer">
+    © 2026 SAPNO KI UDAAN
+    <br><br>
+    YOUR DREAMS, OUR MISSION
+  </div>
 
-    // Particle Canvas
-    (function initParticles() {
-      const canvas = $("particles");
-      const ctx = canvas.getContext("2d");
-      let w, h, pts;
+</div>
 
-      function resize() {
-        w = canvas.width = window.innerWidth;
-        h = canvas.height = window.innerHeight;
-        const count = Math.min(45, Math.floor((w * h) / 18000));
-        pts = Array.from({ length: count }, () => ({
-          x: Math.random() * w,
-          y: Math.random() * h,
-          vx: (Math.random() - 0.5) * 0.45,
-          vy: (Math.random() - 0.5) * 0.45,
-          gold: Math.random() > 0.55
-        }));
-      }
-
-      function tick() {
-        ctx.clearRect(0, 0, w, h);
-        for (let i = 0; i < pts.length; i++) {
-          const p = pts[i];
-          p.x += p.vx;
-          p.y += p.vy;
-          if (p.x < 0 || p.x > w) p.vx *= -1;
-          if (p.y < 0 || p.y > h) p.vy *= -1;
-
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2);
-          ctx.fillStyle = p.gold ? "rgba(245,184,46,0.65)" : "rgba(56,189,248,0.5)";
-          ctx.fill();
-
-          for (let j = i + 1; j < pts.length; j++) {
-            const q = pts[j];
-            const dist = Math.hypot(p.x - q.x, p.y - q.y);
-            if (dist < 110) {
-              ctx.beginPath();
-              ctx.moveTo(p.x, p.y);
-              ctx.lineTo(q.x, q.y);
-              ctx.strokeStyle = `rgba(148,163,184,${(1 - dist / 110) * 0.14})`;
-              ctx.lineWidth = 1;
-              ctx.stroke();
-            }
-          }
-        }
-        requestAnimationFrame(tick);
-      }
-
-      window.addEventListener("resize", resize);
-      resize();
-      tick();
-    })();
-
-    // Splash sequence -> directly reveals RWA V3 Batch page
-    function runSplash() {
-      const splash = $("splash");
-      const fill = $("loaderFill");
-      const status = $("splashStatus");
-      splash.classList.remove("hidden");
-      fill.style.width = "0%";
-      status.textContent = "Opening RWA V3 Batches...";
-
-      setTimeout(() => { fill.style.width = "50%"; }, 220);
-      setTimeout(() => { fill.style.width = "90%"; status.textContent = "Ready!"; }, 550);
-      setTimeout(() => { fill.style.width = "100%"; }, 750);
-      setTimeout(() => { splash.classList.add("hidden"); }, 1050);
-    }
-
-    $("reloadBatchBtn").addEventListener("click", () => {
-      $("batchFrame").src = BATCH_URL;
-    });
-
-    // Show fallback bar only if iframe fails to load
-    $("batchFrame").addEventListener("error", () => {
-      $("fallbackBar").classList.add("show");
-    });
-
-    runSplash();
-  </script>
 </body>
 </html>
