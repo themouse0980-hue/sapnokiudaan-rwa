@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sapno ki Udaan — Study Hub</title>
+  <style>
+    :root {
+      --bg-main: #06070c;
+      --bg-card: #0e111a;
+      --bg-card-2: #141926;
+      --border: rgba(255, 255, 255, 0.08);
+      --gold: #f5b82e;
+      --gold-soft: rgba(245, 184, 46, 0.14);
+      --cyan: #38bdf8;
+      --green: #22c55e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-main);
+      color: var(--text);
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    /* Animated particle background */
+    #particles {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Splash Screen */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      background: radial-gradient(circle at center, rgba(245, 184, 46, 0.08), rgba(6, 7, 12, 0.96) 70%);
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    #splash.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 152px;
+      height: 152px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 22px;
+    }
+
+    .ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      border-top-color: var(--gold);
+      border-right-color: var(--cyan);
+      animation: spin 3.2s linear infinite;
+    }
+
+    .ring::after {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(245, 184, 46, 0.28);
+    }
+
+    .emblem {
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #171c2b, #0b0d14);
+      border: 1px solid rgba(245, 184, 46, 0.45);
+      box-shadow: 0 0 35px rgba(245, 184, 46, 0.22);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .emblem-code {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: var(--gold);
+    }
+
+    .emblem-sub {
+      font-size: 9px;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: #cbd5e1;
+    }
+
+    .brand-title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .brand-tagline {
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+      margin-bottom: 22px;
+    }
+
+    .loader-bar {
+      width: 220px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .loader-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--gold));
+      transition: width 0.25s ease;
+    }
+
+    .splash-status {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 14px;
+    }
+
+    .splash-note {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .splash-note a {
+      color: var(--gold);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Main App Layout */
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 540px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding-bottom: 92px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(6, 7, 12, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mini-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(245, 184, 46, 0.4);
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-mini h1 {
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .brand-mini p {
+      font-size: 10px;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    /* Content Pages */
+    .page {
+      display: none;
+      padding: 16px;
+      gap: 14px;
+      flex-direction: column;
+    }
+
+    .page.active {
+      display: flex;
+    }
+
+    /* Hero Card */
+    .hero-card {
+      background: linear-gradient(145deg, rgba(20, 25, 38, 0.94), rgba(12, 15, 24, 0.94));
+      border: 1px solid rgba(245, 184, 46, 0.25);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .greeting {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gold);
+      background: var(--gold-soft);
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .hero-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .hero-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), #fb923c);
+      transition: width 0.3s ease;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #090b10;
+      flex: 1;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* Search */
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 14px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .search-box input::placeholder {
+      color: var(--muted);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 2px;
+    }
+
+    .section-head h2 {
+      font-size: 12px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* Exam Grid */
+    .exam-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .exam-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .exam-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(245, 184, 46, 0.45);
+    }
+
+    .exam-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--cyan);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .exam-card h3 {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .exam-card p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Floating Link Pill */
+    .channel-pill {
+      position: fixed;
+      right: 16px;
+      bottom: 78px;
+      z-index: 25;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(22, 163, 74, 0.35);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(9, 11, 18, 0.94);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--gold);
+    }
+
+    .nav-btn span.ico {
+      font-size: 17px;
+      line-height: 1;
+    }
+
+    /* Card / Quiz / Info */
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--bg-card-2);
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .option-btn.correct {
+      border-color: var(--green);
+      background: rgba(34, 197, 94, 0.15);
+    }
+
+    .option-btn.wrong {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.15);
+    }
+
+    .link-box {
+      font-size: 12px;
+      word-break: break-all;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 10px;
+      border-radius: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 130px;
+      transform: translateX(-50%) translateY(16px);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particles"></canvas>
+
+  <!-- Splash Screen -->
+  <section id="splash">
+    <div class="ring-wrap">
+      <div class="ring"></div>
+      <div class="emblem">
+        <div class="emblem-code">SKU</div>
+        <div class="emblem-sub">Sapno ki Udaan</div>
+      </div>
+    </div>
+    <div class="brand-title">SAPNO KI UDAAN</div>
+    <div class="brand-tagline">Dream &bull; Plan &bull; Focus &bull; Achieve</div>
+    <div class="loader-bar">
+      <div class="loader-fill" id="loaderFill"></div>
+    </div>
+    <div class="splash-status" id="splashStatus">Loading study space...</div>
+    <div class="splash-note">
+      Notes &amp; resources:
+      <a href="https://studyapkmod.ai.studio/rwa-v3" target="_blank" rel="noopener noreferrer">
+        studyapkmod.ai.studio/rwa-v3
+      </a>
+    </div>
+  </section>
+
+  <!-- App Shell -->
+  <div class="app">
+    <header class="topbar">
+      <div class="brand-mini">
+        <div class="brand-mini-badge">SKU</div>
+        <div>
+          <h1>SAPNO KI UDAAN</h1>
+          <p>Study &amp; Practice Hub</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="replaySplashBtn" title="Replay intro">&#8635;</button>
+        <a class="icon-btn" href="https://studyapkmod.ai.studio/rwa-v3" target="_blank" rel="noopener noreferrer" title="Open link">&#8599;</a>
+      </div>
+    </header>
+
+    <!-- Home Tab -->
+    <main class="page active" id="page-home">
+      <div class="hero-card">
+        <span class="greeting">&#127775; Keep Going, Aspirant</span>
+        <div class="hero-title">SAPNO KI UDAAN</div>
+        <div class="hero-sub">Quick exam sets, daily practice &amp; direct RWA v3 study link.</div>
+        <div class="progress-row">
+          <span id="attemptedLabel">0 / 6 questions solved</span>
+          <span id="percentLabel">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-gold" href="https://studyapkmod.ai.studio/rwa-v3" target="_blank" rel="noopener noreferrer">
+            Open RWA v3 Link
+          </a>
+          <button class="btn btn-ghost" id="copyLinkBtn">Copy Link</button>
+        </div>
+      </div>
+
+      <div class="search-box">
+        <span>&#128269;</span>
+        <input type="text" id="examSearch" placeholder="Search exam or subject (SSC, RRB, Banking, Polity...)" />
+      </div>
+
+      <div class="section-head">
+        <h2>Exams &amp; Practice Sets</h2>
+        <span id="examCount" style="font-size:12px;color:var(--muted);">4 sets</span>
+      </div>
+
+      <div class="exam-grid" id="examGrid"></div>
+    </main>
+
+    <!-- Question Bank Tab -->
+    <section class="page" id="page-bank">
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong id="qTopic">General Awareness</strong>
+          <span id="qCounter" style="font-size:12px;color:var(--muted);">1 / 6</span>
+        </div>
+        <p id="qText" style="font-size:15px;font-weight:700;line-height:1.45;"></p>
+        <div id="qOptions" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <p id="qFeedback" style="font-size:12px;color:var(--muted);min-height:18px;"></p>
+        <div class="btn-row">
+          <button class="btn btn-ghost" id="prevQBtn">Previous</button>
+          <button class="btn btn-gold" id="nextQBtn">Next Question</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Progress Tab -->
+    <section class="page" id="page-progress">
+      <div class="panel">
+        <h2 style="font-size:16px;">Your Practice Summary</h2>
+        <p style="font-size:13px;color:var(--muted);" id="summaryText">Start solving questions in the Question Bank tab to track accuracy.</p>
+        <div class="btn-row">
+          <button class="btn btn-ghost" id="resetProgressBtn">Reset Progress</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Settings / Link Tab -->
+    <section class="page" id="page-settings">
+      <div class="panel">
+        <h2 style="font-size:16px;">Connected Study Link</h2>
+        <p style="font-size:13px;color:var(--muted);">This app is configured with your link:</p>
+        <div class="link-box">https://studyapkmod.ai.studio/rwa-v3</div>
+        <div class="btn-row">
+          <a class="btn btn-gold" href="https://studyapkmod.ai.studio/rwa-v3" target="_blank" rel="noopener noreferrer">
+            Visit Link
+          </a>
+          <button class="btn btn-ghost" id="copyLinkBtn2">Copy URL</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Floating Quick Link -->
+  <a class="channel-pill" href="https://studyapkmod.ai.studio/rwa-v3" target="_blank" rel="noopener noreferrer">
+    &#128279; RWA v3 Hub
+  </a>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-page="home">
+      <span class="ico">&#127968;</span>
+      <span>Home</span>
+    </button>
+    <button class="nav-btn" data-page="bank">
+      <span class="ico">&#128218;</span>
+      <span>Question Bank</span>
+    </button>
+    <button class="nav-btn" data-page="progress">
+      <span class="ico">&#128200;</span>
+      <span>Progress</span>
+    </button>
+    <button class="nav-btn" data-page="settings">
+      <span class="ico">&#9881;&#65039;</span>
+      <span>Link &amp; Info</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STUDY_URL = "https://studyapkmod.ai.studio/rwa-v3";
+
+    const EXAMS = [
+      { code: "SSC", title: "SSC CGL & CHSL", meta: "Quant • Reasoning • GK" },
+      { code: "RLY", title: "RRB NTPC & Group D", meta: "CBT 1 & CBT 2 Sets" },
+      { code: "BNK", title: "Banking & Clerical", meta: "Speed Maths & English" },
+      { code: "POL", title: "Indian Polity & GS", meta: "Articles • History • Geo" }
+    ];
+
+    const QUESTIONS = [
+      {
+        topic: "Indian Polity",
+        q: "Which part of the Indian Constitution deals with Fundamental Rights?",
+        options: ["Part II", "Part III", "Part IV", "Part V"],
+        answer: 1
+      },
+      {
+        topic: "Indian Polity",
+        q: "Who is the constitutional head of the State executive in India?",
+        options: ["Chief Minister", "Governor", "Speaker", "Advocate General"],
+        answer: 1
+      },
+      {
+        topic: "General Geography",
+        q: "Which river is known as the Dakshin Ganga in Peninsular India?",
+        options: ["Krishna", "Godavari", "Kaveri", "Mahanadi"],
+        answer: 1
+      },
+      {
+        topic: "General Science",
+        q: "What is the SI unit of electric current?",
+        options: ["Volt", "Ohm", "Ampere", "Watt"],
+        answer: 2
+      },
+      {
+        topic: "Modern History",
+        q: "In which year did the Non-Cooperation Movement begin?",
+        options: ["1919", "1920", "1922", "1930"],
+        answer: 1
+      },
+      {
+        topic: "Quantitative Aptitude",
+        q: "What is 25% of 480?",
+        options: ["96", "108", "120", "144"],
+        answer: 2
+      }
+    ];
+
+    const state = {
+      qIndex: 0,
+      solved: {}, // qIndex -> boolean (isCorrect)
+      filter: ""
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function copyUrl() {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(STUDY_URL).then(() => showToast("Link copied!"));
+      } else {
+        showToast(STUDY_URL);
+      }
+    }
+
+    // Particle Canvas
+    (function initParticles() {
+      const canvas = $("particles");
+      const ctx = canvas.getContext("2d");
+      let w, h, pts;
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+        const count = Math.min(48, Math.floor((w * h) / 18000));
+        pts = Array.from({ length: count }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.45,
+          gold: Math.random() > 0.55
+        }));
+      }
+
+      function tick() {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < pts.length; i++) {
+          const p = pts[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0 || p.x > w) p.vx *= -1;
+          if (p.y < 0 || p.y > h) p.vy *= -1;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2);
+          ctx.fillStyle = p.gold ? "rgba(245,184,46,0.65)" : "rgba(56,189,248,0.5)";
+          ctx.fill();
+
+          for (let j = i + 1; j < pts.length; j++) {
+            const q = pts[j];
+            const dist = Math.hypot(p.x - q.x, p.y - q.y);
+            if (dist < 110) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(q.x, q.y);
+              ctx.strokeStyle = `rgba(148,163,184,${(1 - dist / 110) * 0.14})`;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
+      window.addEventListener("resize", resize);
+      resize();
+      tick();
+    })();
+
+    // Splash sequence
+    function runSplash() {
+      const splash = $("splash");
+      const fill = $("loaderFill");
+      const status = $("splashStatus");
+      splash.classList.remove("hidden");
+      fill.style.width = "0%";
+      status.textContent = "Loading study space...";
+
+      setTimeout(() => { fill.style.width = "45%"; status.textContent = "Preparing practice sets..."; }, 220);
+      setTimeout(() => { fill.style.width = "85%"; status.textContent = "Ready!"; }, 550);
+      setTimeout(() => { fill.style.width = "100%"; }, 750);
+      setTimeout(() => { splash.classList.add("hidden"); }, 1050);
+    }
+
+    // Render Exams
+    function renderExams() {
+      const q = state.filter.trim().toLowerCase();
+      const filtered = EXAMS.filter(
+        (item) => !q || item.title.toLowerCase().includes(q) || item.meta.toLowerCase().includes(q) || item.code.toLowerCase().includes(q)
+      );
+
+      $("examCount").textContent = `${filtered.length} sets`;
+      $("examGrid").innerHTML = filtered
+        .map(
+          (item) => `
+          <div class="exam-card" onclick="openBankForExam('${item.code}')">
+            <div class="exam-icon">${item.code}</div>
+            <div>
+              <h3>${item.title}</h3>
+              <p>${item.meta}</p>
+            </div>
+          </div>`
+        )
+        .join("");
+    }
+
+    function switchPage(name) {
+      document.querySelectorAll(".page").forEach((p) => p.classList.toggle("active", p.id === `page-${name}`));
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.page === name));
+    }
+
+    window.openBankForExam = function () {
+      switchPage("bank");
+      renderQuestion();
+    };
+
+    // Render Question Bank
+    function renderQuestion() {
+      const item = QUESTIONS[state.qIndex];
+      $("qTopic").textContent = item.topic;
+      $("qCounter").textContent = `${state.qIndex + 1} / ${QUESTIONS.length}`;
+      $("qText").textContent = item.q;
+      $("qFeedback").textContent = "";
+
+      const optsEl = $("qOptions");
+      optsEl.innerHTML = "";
+
+      item.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = opt;
+        btn.onclick = () => {
+          const all = optsEl.querySelectorAll("button");
+          all.forEach((b) => (b.disabled = true));
+          const isRight = idx === item.answer;
+          btn.classList.add(isRight ? "correct" : "wrong");
+          if (!isRight) all[item.answer].classList.add("correct");
+          $("qFeedback").textContent = isRight
+            ? "Correct answer!"
+            : `Correct answer: ${item.options[item.answer]}`;
+          state.solved[state.qIndex] = isRight;
+          updateProgress();
+        };
+        optsEl.appendChild(btn);
+      });
+    }
+
+    function updateProgress() {
+      const total = QUESTIONS.length;
+      const doneCount = Object.keys(state.solved).length;
+      const rightCount = Object.values(state.solved).filter(Boolean).length;
+      const pct = Math.round((doneCount / total) * 100);
+
+      $("attemptedLabel").textContent = `${doneCount} / ${total} questions solved`;
+      $("percentLabel").textContent = `${pct}%`;
+      $("progressFill").style.width = `${pct}%`;
+      $("summaryText").textContent =
+        doneCount === 0
+          ? "Start solving questions in the Question Bank tab to track accuracy."
+          : `You have attempted ${doneCount} of ${total} questions and answered ${rightCount} correctly.`;
+    }
+
+    // Bind events
+    $("examSearch").addEventListener("input", (e) => {
+      state.filter = e.target.value;
+      renderExams();
+    });
+
+    $("copyLinkBtn").addEventListener("click", copyUrl);
+    $("copyLinkBtn2").addEventListener("click", copyUrl);
+    $("replaySplashBtn").addEventListener("click", runSplash);
+
+    $("prevQBtn").addEventListener("click", () => {
+      state.qIndex = (state.qIndex - 1 + QUESTIONS.length) % QUESTIONS.length;
+      renderQuestion();
+    });
+
+    $("nextQBtn").addEventListener("click", () => {
+      state.qIndex = (state.qIndex + 1) % QUESTIONS.length;
+      renderQuestion();
+    });
+
+    $("resetProgressBtn").addEventListener("click", () => {
+      state.solved = {};
+      updateProgress();
+      renderQuestion();
+      showToast("Progress reset");
+    });
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchPage(btn.dataset.page));
+    });
+
+    // Init
+    renderExams();
+    renderQuestion();
+    updateProgress();
+    runSplash();
+  </script>
+</body>
+</html>
